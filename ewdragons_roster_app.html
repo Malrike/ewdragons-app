@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ewDragons — Ростер и Синергии</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b12; --panel:#14141f; --panel2:#191926; --line:#2a2a3a;
+    --text:#e9e7f0; --muted:#9a95ad; --gold:#d9b56a;
+    --pepel:#ff6a3d; --pepel2:#ffb347;
+    --iney:#5ecbff; --iney2:#bfe9ff;
+    --tlen:#8a5cff; --tlen2:#6fbf6f;
+    --groza:#f4d03f; --groza2:#b96bff;
+    --morok:#c15cff; --morok2:#5a3d8c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+    radial-gradient(1200px 600px at 10% -10%, #1c1430 0%, transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, #10202b 0%, transparent 55%),
+    var(--bg);
+    color:var(--text); font-family:'Inter',sans-serif; line-height:1.5;}
+  h1,h2,h3,.disp{font-family:'Cinzel',serif;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px 80px;}
+  header.hero{padding:48px 18px 28px;text-align:center;position:relative;overflow:hidden}
+  header.hero::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(120deg, rgba(255,106,61,.10), rgba(94,203,255,.08), rgba(138,92,255,.10), rgba(193,92,255,.10));
+    filter:blur(40px); z-index:-1;}
+  .eyebrow{letter-spacing:.25em;text-transform:uppercase;font-size:11px;color:var(--gold);margin-bottom:10px;font-weight:600}
+  h1{font-size:clamp(28px,6vw,44px);margin:0 0 10px;font-weight:900;
+     background:linear-gradient(90deg,var(--pepel),var(--iney),var(--tlen),var(--groza),var(--morok));
+     -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--muted);max-width:620px;margin:0 auto 22px;font-size:15px}
+  .stat-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:84px}
+  .stat b{display:block;font-size:20px;font-family:'Cinzel',serif}
+  .stat span{font-size:11px;color:var(--muted)}
+
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;
+    padding:10px 18px;background:rgba(11,11,18,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);}
+  nav.tabs button{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+  nav.tabs button.active{background:var(--panel2);color:var(--text);border-color:var(--gold)}
+
+  section{display:none;padding-top:26px}
+  section.active{display:block}
+  h2.section-title{font-size:22px;margin:0 0 6px}
+  .section-desc{color:var(--muted);font-size:13.5px;margin:0 0 22px;max-width:680px}
+
+  .grid{display:grid;gap:14px}
+  .grid.syn{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,#666)}
+
+  .syn-card .glyph{font-size:26px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--accent) 22%, transparent);margin-bottom:10px}
+  .syn-card h3{margin:0 0 4px;font-size:16px}
+  .syn-card .who{font-size:11.5px;color:var(--gold);margin-bottom:8px}
+  .syn-card p{margin:0;font-size:13px;color:#c9c6d6}
+
+  .fam-toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .fam-toggle button{border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    padding:7px 13px;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .fam-toggle button.on{color:#fff;border-color:transparent}
+
+  .dragon-card{display:flex;gap:14px}
+  .dragon-card .portrait{flex:0 0 64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:30px;background:linear-gradient(145deg,var(--accent),color-mix(in srgb, var(--accent) 40%, #000));
+    box-shadow:0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);}
+  .dragon-card .body{flex:1;min-width:0}
+  .dragon-card h3{margin:0;font-size:16.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.03em}
+  .badge.rare{background:#2c3a4d;color:#9fd0ff}
+  .badge.epic{background:#3a2c4d;color:#d3a6ff}
+  .badge.legendary{background:#4d3a1e;color:#ffcf7a}
+  .badge.mythic{background:#4d1e2c;color:#ff9ab0}
+  .fam-tag{font-size:10.5px;color:var(--muted)}
+  .kit{margin-top:8px;font-size:12.5px;color:#c9c6d6;display:grid;gap:4px}
+  .kit .row{display:grid;grid-template-columns:64px 1fr;gap:6px}
+  .kit .k{color:var(--gold);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+  .oath{margin-top:6px;font-size:11.5px;color:var(--muted);font-style:italic}
+  .dsyn-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:#fff}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{background:var(--panel2);color:var(--gold);font-weight:700;font-size:11.5px;text-transform:uppercase}
+  td{color:#c9c6d6}
+
+  .callout{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:10px;padding:12px 14px;font-size:13px;color:#d7d4e2;margin-bottom:16px}
+  .callout.warn{border-left-color:#ff6a6a}
+  .callout.ok{border-left-color:#6fd68a}
+
+  .findings{display:grid;gap:10px}
+  .findings .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px}
+  .findings .item b{color:var(--gold)}
+
+  footer{text-align:center;color:var(--muted);font-size:11.5px;padding:30px 18px 10px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Дизайн-эксперимент внутри ewDragons</div>
+  <h1>Ростер и Синергии</h1>
+  <p class="sub">26 драконов, 2 независимые системы синергий, полный симулятор боёв 5×5. Всё, что мы собрали за сессию — в одном месте.</p>
+  <div class="stat-row">
+    <div class="stat"><b>26</b><span>драконов</span></div>
+    <div class="stat"><b>5</b><span>лор-семей</span></div>
+    <div class="stat"><b>6</b><span>синергий дракона</span></div>
+    <div class="stat"><b>5</b><span>синергий семейства</span></div>
+    <div class="stat"><b>15★</b><span>потолок мифика</span></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="overview" class="active">Обзор</button>
+  <button data-tab="synergy-dragon">Синергия дракона</button>
+  <button data-tab="synergy-family">Синергия семейства</button>
+  <button data-tab="roster">Ростер (26)</button>
+  <button data-tab="progression">Прогрессия по звёздам</button>
+  <button data-tab="tests">Результаты тестов</button>
+</nav>
+
+<div class="wrap">
+
+  <!-- OVERVIEW -->
+  <section id="overview" class="active">
+    <h2 class="section-title">Как это всё устроено</h2>
+    <p class="section-desc">Три слоя дизайна работают вместе, но независимо друг от друга.</p>
+
+    <div class="callout">
+      <b>Слой 1 — Редкость (сила).</b> rare → epic → legendary → mythic. Тира «обычный» больше нет.
+      У каждой редкости свой набор способностей: rare — только ультимейт; epic — ультимейт+пассив;
+      legendary — ультимейт+навык+пассив; mythic — ультимейт+навык+2 пассива+сила клятвы.
+      Итоговая сильная команда — это в основном mythic; rare/epic специально сделаны попроще,
+      чтобы их было не жалко кормить при вознесении.
+    </div>
+    <div class="callout">
+      <b>Слой 2 — Синергия дракона (только legendary/mythic).</b> 6 архетипов —
+      Тлетворные / Неотвратимые / Роковые / Одержимые / Благословенные / Клятвенные.
+      Это то, вокруг чего построены основные способности сильных драконов.
+    </div>
+    <div class="callout">
+      <b>Слой 3 — Синергия семейства (у всех, включая rare/epic).</b> 5 архетипов —
+      Дом Гранита / Ковен Шёпота / Клинки Полумрака / Чертоги Зенита / Пустошь Теней.
+      Открыта у rare/epic сразу; у legendary/mythic — только на 7★ и требует таланта в гильд-дереве.
+      Именно по ней считается вознесение (даже пока она не активна в бою).
+    </div>
+    <div class="callout warn">
+      <b>Важно:</b> лор-семьи ростера (Пепел/Иней/Тлен/Гроза/Морок) — это <i>третья</i>, отдельная,
+      временная система (флейвор для теста), не путать с синергией семейства выше. Они лишь
+      <i>сопоставлены</i> друг другу для тестов (см. таблицу в разделе «Синергия семейства»).
+    </div>
+
+    <h2 class="section-title" style="margin-top:32px">Ситхелл — уникальный случай</h2>
+    <p class="section-desc">
+      Мифический одиночка вне лор-семей. До открытия 7★+таланта синергии семейства может выбрать
+      только <b>одну синергию дракона</b>. После открытия таланта — доступны сразу <b>обе</b>:
+      одна синергия дракона <i>и</i> одна синергия семейства одновременно (не взаимоисключающий выбор).
+      На 2-й пассивке в билдере появляется значок «Уникальность» для этого выбора.
+      Личный минус: +20% урона от любых меток/дебаффов, которые на нём висят.
+    </p>
+  </section>
+
+  <!-- SYNERGY: DRAGON -->
+  <section id="synergy-dragon">
+    <h2 class="section-title">Синергия дракона</h2>
+    <p class="section-desc">Только legendary/mythic. Тиры 2/3/4/5 — бонус растёт с числом драконов этой синергии в команде.</p>
+    <div class="grid syn" id="dragonSynGrid"></div>
+  </section>
+
+  <!-- SYNERGY: FAMILY -->
+  <section id="synergy-family">
+    <h2 class="section-title">Синергия семейства</h2>
+    <p class="section-desc">Есть у всех редкостей. У rare/epic — открыта сразу. У legendary/mythic — с 7★ + талант гильд-дерева.</p>
+    <div class="grid syn" id="familySynGrid"></div>
+
+    <h3 style="margin-top:26px;font-size:15px">Сопоставление с лор-семьями ростера</h3>
+    <table style="margin-top:10px">
+      <tr><th>Лор-семья</th><th>Синергия семейства</th><th>Почему</th></tr>
+      <tr><td>🔥 Пепел</td><td>Клинки Полумрака</td><td>рискованный ближний бой → контратака</td></tr>
+      <tr><td>❄️ Иней</td><td>Дом Гранита</td><td>тема контроля/замедления совпадает</td></tr>
+      <tr><td>☠️ Тлен</td><td>Пустошь Теней</td><td>лайфстил/паразитизм — семья один в один</td></tr>
+      <tr><td>⚡ Гроза</td><td>Чертоги Зенита</td><td>скорость/цепные реакции</td></tr>
+      <tr><td>🌫️ Морок</td><td>Ковен Шёпота</td><td>иллюзии/раздвоение → расщепление эффектов</td></tr>
+    </table>
+    <p class="section-desc" style="margin-top:10px">
+      Названия обеих осей решено <b>не сливать</b> — синергия семейства уже финальная,
+      а лор-семьи ростера пока временный флейвор для тестов.
+    </p>
+  </section>
+
+  <!-- ROSTER -->
+  <section id="roster">
+    <h2 class="section-title">Полный ростер — 26 драконов</h2>
+    <p class="section-desc">Тестировались на 9★ / 100 уровне (единая база статов — сравниваем чистый дизайн кита, не прогрессию).</p>
+    <div class="fam-toggle" id="famToggle"></div>
+    <div class="grid" id="rosterGrid" style="grid-template-columns:1fr"></div>
+  </section>
+
+  <!-- PROGRESSION -->
+  <section id="progression">
+    <h2 class="section-title">Прогрессия по звёздам</h2>
+    <p class="section-desc">Возвышение требует копию себя + корм своей семьи; статы растут на каждой ступени независимо от способностей.</p>
+    <table>
+      <tr><th>Редкость</th><th>Диапазон</th><th>Что открывается / улучшается</th></tr>
+      <tr><td><span class="badge rare">RARE</span></td><td>3★→4★</td><td>3★ — открыт ультимейт (небольшой урон). 4★ — без апгрейда.</td></tr>
+      <tr><td><span class="badge epic">EPIC</span></td><td>4★→5★</td><td>4★ — ультимейт + пассив открыты сразу. 5★ — без апгрейда.</td></tr>
+      <tr><td rowspan="5"><span class="badge legendary">LEGENDARY</span></td><td>5★</td><td>Открыты оба навыка (ультимейт + навык)</td></tr>
+      <tr><td>6★</td><td>Открывается пассивка</td></tr>
+      <tr><td>7★</td><td>Без апгрейда способностей (но: открывается синергия семейства, если есть талант)</td></tr>
+      <tr><td>8★</td><td>Улучшается ультимейт</td></tr>
+      <tr><td>9★</td><td>Улучшается навык</td></tr>
+      <tr><td rowspan="9"><span class="badge mythic">MYTHIC</span></td><td>5★</td><td>Открыты оба активных (ультимейт + навык)</td></tr>
+      <tr><td>6★</td><td>Открывается пассивка 1</td></tr>
+      <tr><td>7★</td><td>Открывается пассивка 2 (+ синергия семейства, если талант открыт)</td></tr>
+      <tr><td>8★</td><td>Ульт → 2 уровень, улучшается пассивка 1, открывается сила клятвы</td></tr>
+      <tr><td>9★</td><td>Улучшается навык + пассивка 2</td></tr>
+      <tr><td>10★</td><td>Улучшается сила клятвы</td></tr>
+      <tr><td>11★</td><td>Улучшается пассивка 1</td></tr>
+      <tr><td>12★</td><td>Улучшается пассивка 2 + сила клятвы</td></tr>
+      <tr><td>13★</td><td>Улучшается сила клятвы</td></tr>
+      <tr><td>14★–15★</td><td>Без апгрейдов способностей — только статы/возвышение</td></tr>
+    </table>
+  </section>
+
+  <!-- TESTS -->
+  <section id="tests">
+    <h2 class="section-title">Результаты тестов</h2>
+
+    <h3 style="font-size:15px">Калибровка 1v1 vs манекен</h3>
+    <div class="callout ok">Чисто: 25/26 побеждают манекена. Пиронакс держит бесконечную ничью — ожидаемо для чистого хилера соло, не баг.</div>
+
+    <h3 style="font-size:15px;margin-top:20px">Турнир семей 5v5 (последний прогон)</h3>
+    <table>
+      <tr><th></th><th>Пепел</th><th>Иней</th><th>Тлен</th><th>Гроза</th><th>Морок</th></tr>
+      <tr><td><b>Пепел</b></td><td>—</td><td>83%</td><td>39%</td><td>85%</td><td>100%</td></tr>
+      <tr><td><b>Иней</b></td><td>17%</td><td>—</td><td>0%</td><td>20%</td><td>98%</td></tr>
+      <tr><td><b>Тлен</b></td><td>61%</td><td>100%</td><td>—</td><td>94%</td><td>100%</td></tr>
+      <tr><td><b>Гроза</b></td><td>15%</td><td>80%</td><td>3%</td><td>—</td><td>100%</td></tr>
+      <tr><td><b>Морок</b></td><td>0%</td><td>2%</td><td>0%</td><td>0%</td><td>—</td></tr>
+    </table>
+
+    <h3 style="font-size:15px;margin-top:20px">Открытые находки</h3>
+    <div class="findings">
+      <div class="item"><b>Иней слабее всех</b> — 0% против Тлена, ~17-20% против Пепла/Грозы. Гипотеза: контроль/обморожение слишком медленно окупается против бёрст/AoE семей. Не исправлено — следующий шаг.</div>
+      <div class="item"><b>Морок слаб везде</b> — ожидаемо: пока нет legendary/mythic кэрри, только rare+epic.</div>
+      <div class="item"><b>Методология:</b> манекены честны только на стороне противника (в своей команде превращаются в бесплатный танк); саппортов нужно тестировать и против манекена, и против реального врага; после любого точечного фикса — перегонять весь турнир целиком.</div>
+      <div class="item"><b>Следующий шаг по процессу:</b> переход на формальный Power Budget (таблица стоимости эффектов в очках + бюджет силы по редкости) вместо ручной точечной подстройки чисел после каждого прогона.</div>
+      <div class="item"><b>Ещё не протестировано:</b> смешанные команды из 2 семей одновременно; «пачки-каша» (случайный набор неопытного игрока); «±пачки» (частично, не идеально сочетающиеся) — то, с чем реально столкнётся игрок при гача-рандоме.</div>
+    </div>
+  </section>
+
+</div>
+
+<footer>ewDragons — рабочий документ дизайн-эксперимента. Иконки и портреты — стилизованные заглушки (цвет семьи + смысловой глиф), не финальный арт.</footer>
+
+<script>
+const DRAGON_SYNERGIES = [
+  {key:"Тлетворные", glyph:"☠️", accent:"var(--tlen)", who:"Морвенн", desc:"Яд/DoT по врагам — накопление урона со временем вместо разового удара."},
+  {key:"Неотвратимые", glyph:"🪞", accent:"var(--iney)", who:"Никсара", desc:"Отражение/шипы — часть полученного урона возвращается атакующему."},
+  {key:"Роковые", glyph:"🎯", accent:"var(--pepel2)", who:"Тарневальд", desc:"Крит — повышенный шанс и множитель критического урона."},
+  {key:"Одержимые", glyph:"🩸", accent:"var(--pepel)", who:"Аргевон", desc:"Рост силы от полученного урона — чем больше боли, тем страшнее удар."},
+  {key:"Благословенные", glyph:"✨", accent:"var(--groza2)", who:"Пиронакс, Гроомир", desc:"Лечение конвертируется в щит — часть исцеления превращается в защиту."},
+  {key:"Клятвенные", glyph:"⛓️", accent:"var(--morok)", who:"Ксарот", desc:"Перехватывает урон по союзнику на себя; виновника обвивают цепи проклятия (DoT + снижение лечения/щитов)."},
+];
+
+const FAMILY_SYNERGIES = [
+  {key:"Дом Гранита", glyph:"🗿", accent:"var(--iney)", who:"↔ Иней", desc:"Бонус урона за инициативу; на топ-тирах — ещё и замедление цели."},
+  {key:"Ковен Шёпота", glyph:"👁️", accent:"var(--morok)", who:"↔ Морок", desc:"Расщепление лечения на союзника; на топ-тирах — расщепление урона с частичным стиранием."},
+  {key:"Клинки Полумрака", glyph:"🗡️", accent:"var(--pepel)", who:"↔ Пепел", desc:"Парирование; на топ-тирах — ответная контратака."},
+  {key:"Чертоги Зенита", glyph:"🌪️", accent:"var(--groza)", who:"↔ Гроза", desc:"Бонус к скорости; на топ-тирах — ещё и уклонение."},
+  {key:"Пустошь Теней", glyph:"🩸", accent:"var(--tlen)", who:"↔ Тлен", desc:"Лайфстил; на топ-тирах — сплеш лайфстила на всю команду."},
+];
+
+const FAMILIES = {
+  "Пепел":  {accent:"var(--pepel)",  glyph:"🔥", desc:"Риск ради силы — чем слабее сам дракон, тем страшнее удар."},
+  "Иней":   {accent:"var(--iney)",   glyph:"❄️", desc:"Контроль темпа — накопление и разрядка обморожения."},
+  "Тлен":   {accent:"var(--tlen)",   glyph:"☠️", desc:"Инверсия правил — вредное становится полезным."},
+  "Гроза":  {accent:"var(--groza)",  glyph:"⚡", desc:"Цепные реакции — манипуляция очерёдностью ходов."},
+  "Морок":  {accent:"var(--morok)",  glyph:"🌫️", desc:"Иллюзии и раздвоение — шёпот из ниоткуда."},
+  "Вне кланов": {accent:"#888", glyph:"⚔️", desc:"Одиночка — никогда не участвует в обычных синергиях."},
+};
+
+const ROSTER = [
+  {name:"Вэрдан", rarity:"rare", family:"Пепел", ult:"Небольшой урон + бонус по цели <30% HP", oath:"Кровь и пепел — ускорение рядом с раненым союзником"},
+  {name:"Скорхаль", rarity:"rare", family:"Пепел", ult:"Урон + метка, повторный удар по метке — бонус урона", oath:"Разжигатель — метка расползается при 3+ Пепла в команде"},
+  {name:"Драгнир", rarity:"epic", family:"Пепел", ult:"АоЕ из накопленного щита", passive:"+сила за каждого павшего Пепла; щит 16% в начале боя", oath:"Страж угасающих — авто-щит раненому союзнику"},
+  {name:"Жаррон", rarity:"epic", family:"Пепел", ult:"Урон", passive:"+5% парирование (нод к Клинкам Полумрака)", oath:"Горячая кровь"},
+  {name:"Аргевон", rarity:"legendary", family:"Пепел", dsyn:"Одержимые", ult:"Пробуждение вулкана — АоЕ + бонус себе", skill:"Языки пламени — растущий урон", passive:"Сила растёт от недостающего HP", oath:"Последний из рода"},
+  {name:"Пиронакс", rarity:"mythic", family:"Пепел", dsyn:"Благословенные", role:"глава семьи", ult:"Уравнивает HP% всех Пепла", skill:"Лечит самого раненого союзника", passive:"Стаки Ярости всей семье", passive2:"Разовое возрождение на 1% HP; лечение→щит (базово 20%)", oath:"Кровный завет"},
+  {name:"Гельвитр", rarity:"rare", family:"Иней", ult:"Обездвиживает цель / добивает уже обездвиженную", oath:"Ледяная стена — принимает чужой обездвиж на себя"},
+  {name:"Крионис", rarity:"rare", family:"Иней", ult:"Стак обморожения, детонация на 3 стаках", oath:"Погоня хищника — добивание слабых обмороженных"},
+  {name:"Вельдрин", rarity:"epic", family:"Иней", ult:"Щит самому раненому союзнику", passive:"Иммунитет к страху", oath:"Разделённая судьба — жертвует HP ради спасения союзника"},
+  {name:"Стужар", rarity:"epic", family:"Иней", ult:"Урон + замедление (нод к Дом Гранита)", passive:"+6% уклонение", oath:"Ледяной шёпот"},
+  {name:"Тарневальд", rarity:"legendary", family:"Иней", dsyn:"Роковые", ult:"Казнь по стакам обморожения + доп. ход при убийстве", skill:"Бонус урона по обмороженным", passive:"+10% крит, +сила/-защита без щита", oath:"Разлом"},
+  {name:"Вирнот", rarity:"rare", family:"Тлен", ult:"Урон + мини-порча", oath:"Первый укус распада"},
+  {name:"Скверран", rarity:"rare", family:"Тлен", ult:"Урон + лайфстил, если цель заражена", oath:"Падальщик"},
+  {name:"Мортелий", rarity:"epic", family:"Тлен", ult:"Урон", passive:"+6% лайфстил (нод к Пустоши Теней)", oath:"Тихий голод"},
+  {name:"Гниврас", rarity:"epic", family:"Тлен", ult:"АоЕ урон + щит себе", passive:"Щит за каждого павшего союзника", oath:"Стервятник"},
+  {name:"Никсара", rarity:"legendary", family:"Тлен", dsyn:"Неотвратимые", ult:"Даёт союзнику и себе щит-отражение", skill:"Урон + лечение себя, если цель заражена", passive:"Базовое отражение 15%; лечение при убийстве врага", oath:"Симбиоз"},
+  {name:"Морвенн", rarity:"mythic", family:"Тлен", dsyn:"Тлетворные", role:"не лечится, растит max HP взамен", ult:"Порча на всех врагов", skill:"Урон + порча на цель", passive:"Заражённые враги хуже лечатся", passive2:"Личный бонус к своему яду", oath:"Одинокий носитель порчи"},
+  {name:"Ксарот", rarity:"mythic", family:"Тлен", dsyn:"Клятвенные", role:"якорь семьи, слаб соло", ult:"Урон + щит, сильнее если есть павший союзник", skill:"Урон + щит за каждого павшего на поле", passive:"Сила растёт с числом павших драконов", passive2:"Иммунитет к порче", oath:"Некромантия семьи"},
+  {name:"Зарнит", rarity:"rare", family:"Гроза", ult:"Урон по нескольким целям + заряд", oath:"Резонанс бури — детонация полного заряда"},
+  {name:"Штормкрыл", rarity:"epic", family:"Гроза", ult:"Урон + кража скорости", passive:"Уклонение растёт с числом союзников-Гроза", oath:"Гонка бурь — доп. ход, если самый быстрый на поле"},
+  {name:"Молнир", rarity:"epic", family:"Гроза", ult:"Урон + ускорение себе", passive:"+5% уклонение (нод к Чертогам Зенита)", oath:"Искровой след"},
+  {name:"Гроомир", rarity:"legendary", family:"Гроза", dsyn:"Благословенные", role:"тяжёлый якорь, слаб соло", ult:"Детонирует весь заряд по врагам", skill:"Слабый АоЕ + щит себе", passive:"-10% скорость, +25% защита; лечение→щит (базово 20%)", oath:"Голос семьи"},
+  {name:"Шаэлин", rarity:"rare", family:"Морок", ult:"Урон + 15% сплэш на другого врага", oath:"Двойной шёпот"},
+  {name:"Вирелла", rarity:"epic", family:"Морок", ult:"Бьёт 2 случайные цели", passive:"+8% расщепление лечения", oath:"Отражённая забота"},
+  {name:"Ниммрад", rarity:"epic", family:"Морок", ult:"Урон + 40% сплэш на другого врага", passive:"+5% уклонение", oath:"Эхо-морок"},
+  {name:"Ситхелл", rarity:"mythic", family:"Вне кланов", role:"уникальность — выбор синергии (см. Обзор)", ult:"Отражение 60% + урон", skill:"Урон", passive:"+15% сила; +20% урона от меток/дебаффов на себе", oath:"Ничей"},
+];
+
+const RARITY_LABEL = {rare:"RARE", epic:"EPIC", legendary:"LEGENDARY", mythic:"MYTHIC"};
+
+function renderSynGrid(list, elId){
+  const el = document.getElementById(elId);
+  el.innerHTML = list.map(s => `
+    <div class="card syn-card" style="--accent:${s.accent}">
+      <div class="glyph">${s.glyph}</div>
+      <h3>${s.key}</h3>
+      <div class="who">${s.who}</div>
+      <p>${s.desc}</p>
+    </div>
+  `).join("");
+}
+renderSynGrid(DRAGON_SYNERGIES, "dragonSynGrid");
+renderSynGrid(FAMILY_SYNERGIES, "familySynGrid");
+
+function renderRoster(filterFam){
+  const el = document.getElementById("rosterGrid");
+  const list = filterFam === "all" ? ROSTER : ROSTER.filter(d => d.family === filterFam);
+  el.innerHTML = list.map(d => {
+    const fam = FAMILIES[d.family];
+    const rows = [];
+    if(d.ult) rows.push(`<div class="row"><span class="k">Ульт</span><span>${d.ult}</span></div>`);
+    if(d.skill) rows.push(`<div class="row"><span class="k">Навык</span><span>${d.skill}</span></div>`);
+    if(d.passive) rows.push(`<div class="row"><span class="k">Пассив${d.passive2?" 1":""}</span><span>${d.passive}</span></div>`);
+    if(d.passive2) rows.push(`<div class="row"><span class="k">Пассив 2</span><span>${d.passive2}</span></div>`);
+    return `
+    <div class="card dragon-card" style="--accent:${fam.accent}">
+      <div class="portrait">${fam.glyph}</div>
+      <div class="body">
+        <h3>${d.name}
+          <span class="badge ${d.rarity}">${RARITY_LABEL[d.rarity]}</span>
+          ${d.dsyn ? `<span class="dsyn-pill">${d.dsyn}</span>` : ""}
+        </h3>
+        <div class="fam-tag">${d.family}${d.role ? " · " + d.role : ""}</div>
+        <div class="kit">${rows.join("")}</div>
+        <div class="oath">🤝 Клятва: ${d.oath}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+const famToggle = document.getElementById("famToggle");
+const famKeys = ["all", ...Object.keys(FAMILIES)];
+famToggle.innerHTML = famKeys.map(f => `<button data-fam="${f}" class="${f==='all'?'on':''}">${f === "all" ? "Все" : (FAMILIES[f].glyph + " " + f)}</button>`).join("");
+famToggle.addEventListener("click", e => {
+  const btn = e.target.closest("button"); if(!btn) return;
+  famToggle.querySelectorAll("button").forEach(b => { b.classList.remove("on"); b.style.background=""; b.style.borderColor=""; });
+  btn.classList.add("on");
+  const fam = btn.dataset.fam;
+  if(fam !== "all" && FAMILIES[fam]) { btn.style.background = FAMILIES[fam].accent; btn.style.borderColor = FAMILIES[fam].accent; }
+  else { btn.style.background = "#3a3a4a"; }
+  renderRoster(fam);
+});
+renderRoster("all");
+
+const tabs = document.getElementById("tabs");
+tabs.addEventListener("click", e => {
+  const btn = e.target.closest("button"); if(!btn) return;
+  tabs.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+  document.getElementById(btn.dataset.tab).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+</script>
+</body>
+</html>
